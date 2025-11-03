@@ -1,4 +1,4 @@
-# Dokument wymagań produktu (PRD) - TaskManager Reporter
+# Dokument wymagań produktu (PRD) - TaskManager
 ## 1. Przegląd produktu
 1.1 Cel: Dostarczyć lekką, responsywną aplikację webową umożliwiającą pojedynczym użytkownikom retrospektywne raportowanie czasu pracy na zadaniach, z możliwością natychmiastowej analizy braków względem zadanego harmonogramu.
 1.2 Segment użytkowników: indywidualni programiści i inni pracownicy wiedzy raportujący czas pracy na potrzeby projektów lub klientów, bez rozróżnienia ról czy poziomów uprawnień.

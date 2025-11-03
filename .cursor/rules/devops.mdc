@@ -1,0 +1,15 @@
+---
+matches:
+  - docker/**
+  - Dockerfile
+  - backend/Dockerfile
+  - frontend/Dockerfile
+---
+
+# Zasady DevOps (konteneryzacja)
+
+## Wytyczne dotyczące Docker
+
+- Buduj obrazy wieloetapowo (multi-stage), aby odseparować etap build od finalnego runtime i znacząco zmniejszyć rozmiar produkcyjnego obrazu.
+- Projektuj Dockerfile z myślą o cache warstw: grupuj instrukcje instalacji zależności (`npm install`, `mvn dependency:go-offline` itd.), aby przyspieszyć kolejne buildy.
+- Uruchamiaj procesy w kontenerach jako użytkownicy nieuprzywilejowani (non-root), co ogranicza ryzyko eskalacji uprawnień w środowisku produkcyjnym.

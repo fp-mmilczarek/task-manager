@@ -1,0 +1,46 @@
+---
+matches:
+  - backend/**
+---
+
+# Zasady dla plików backendowych
+
+## Wytyczne dotyczące kodu (Spring Boot)
+
+- Korzystaj z wstrzykiwania zależności przez konstruktor i oznaczaj zależności jako `final`.
+- Warstwa `application` zarządza transakcjami (`@Transactional`) i orkiestracją użyć domeny.
+- Logikę domenową trzymaj w pakietach `domain` bez zależności od Springa; domena powinna być możliwa do testowania bez kontenera.
+- Mapowanie między DTO a domeną deleguj do dedykowanych mapperów (MapStruct lub ręcznie) w warstwie `api`/`application`.
+- Repozytoria (`persistence`) wystawiają interfejsy portów, które konsumuje warstwa `application`; nie wstrzykuj implementacji bezpośrednio do kontrolera.
+- Konfiguracje i filtry bezpieczeństwa trzymaj w `shared/config` lub `shared/security`, tak aby moduły nie duplikowały ustawień.
+- Przechowuj wartości konfiguracyjne w `application*.yaml` i klasach `@ConfigurationProperties`; unikaj zahardkodowanych stałych środowiskowych.
+- Zmienną logikę konfiguracyjną przenoś do profili (`@Profile`) lub warunkowych beanów (`@Conditional`), zamiast stosować instrukcje warunkowe w kodzie.
+- Wspieraj się sprawdzonymi bibliotekami (np. MapStruct, Resilience4j), jeśli znacząco upraszczają rozwiązanie.
+- Udostępniaj DTO jako niemodyfikowalne `record` lub klasy z finalnymi polami, aby ograniczać mutacje.
+- Stosuj Bean Validation (`@NotNull`, `@Size`, `@Email` itd.) i adnotację `@Valid` w metodach kontrolerów.
+- Twórz dedykowane wyjątki biznesowe i obsługuj je globalnie przez `@ControllerAdvice`, zwracając spójny kontrakt błędów.
+- Kontrolery REST powinny zajmować się jedynie routowaniem i mapowaniem I/O; logika biznesowa należy do warstw `application` i `domain`.
+- Używaj SLF4J (`LoggerFactory`, `@Slf4j`) zamiast `System.out.println`.
+- Modeluj wartości opcjonalne przy pomocy `Optional`, aby ograniczać `null` w komunikacji między warstwami.
+
+## Wytyczne dotyczące kodu (Spring Data JDBC)
+
+- Projektuj model w oparciu o agregaty i korzenie agregatów (Aggregate Root), a nie o pojedyncze tabele; każda operacja zapisu powinna dotyczyć całego agregatu.
+- Buduj niemutowalne encje: oznacz pola jako `final`, dostarczaj pełne konstruktory i stosuj metody `with*`, które zwracają nowe instancje.
+- Repozytoria trzymaj maksymalnie prosto, opierając je o `CrudRepository`/`PagingAndSortingRepository`; logika biznesowa należy do warstw serwisowych.
+- Dla złożonych zapytań preferuj `@Query` z jawnym SQL zamiast rozbudowanych metod pochodnych.
+- Przy odczycie agregatów obejmujących wiele tabel stosuj własne zapytania `@Query` z jawnie zdefiniowanymi `JOIN` oraz `ResultSetExtractor`, aby uniknąć generowania wielu dodatkowych zapytań (problem N+1) i pobrać całość jednym round-tripem.
+- Relacje jeden-do-wielu mapuj przy pomocy `@MappedCollection` (np. `Set`/`List`), pamiętając o eager fetch – dla dużych kolekcji rozważ podział agregatu lub dedykowane zapytania.
+- Sięgaj po `JdbcTemplate` w przypadku raportów, zapytań łączących wiele agregatów lub operacji wsadowych, których nie ułatwia model agregatów.
+- Oznaczaj operacje biznesowe `@Transactional` w warstwie serwisów; repozytoria powinny pozostawać bez logiki transakcyjnej.
+- Testuj warstwę dostępu do danych z użyciem `@DataJdbcTest`, korzystając z osadzonych baz (H2) i kontekstu Springa.
+- Na granicach systemu (np. API) zwracaj dedykowane DTO zamiast encji domenowych, aby nie wyciekały szczegóły implementacji.
+- Jeśli baza danych nie korzysta ze standardowego snake_case, zarejestruj własny `NamingStrategy`, by uniknąć adnotacji `@Column` na każdym polu.
+
+## Dobre praktyki Lombok
+
+- Stosuj Lombok, gdy realnie redukuje boilerplate i jest akceptowany przez zespół.
+- Generuj wstrzykiwanie konstruktorowe przy pomocy `@RequiredArgsConstructor`; dodawaj `@Slf4j` dla loggerów bez kodu dodatkowego.
+- Preferuj Java `record` nad `@Value`, gdy obiekt służy wyłącznie do przenoszenia danych.
+- Unikaj `@Data` w klasach domenowych; zamiast tego dobieraj precyzyjne adnotacje (`@Getter`, `@Setter`, `@EqualsAndHashCode`, `@ToString`).
+- Nakładaj adnotacje Lomboka na konkretne pola, jeśli tylko część z nich wymaga np. setterów.

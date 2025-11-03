@@ -1,0 +1,79 @@
+---
+alwaysApply: true
+---
+
+# Zasady dla AI w projekcie
+
+## Stos technologiczny
+Frontend
+- TypeScript
+- SvelteKit
+- Tailwind CSS
+
+Backend
+- Java 21
+- Spring Boot
+- Spring Data
+
+Baza danych
+- PostgreSQL
+
+CI/CD
+- GitHub Actions
+
+## Struktura projektu
+
+Trzymaj się wytycznych w tej sekcji.
+Gdy jednak z jakiegoś powodu będziesz modyfikować strukturę, pamiętaj o aktualizacji tej sekcji.
+
+### Frontend
+
+Projekt frontendowy znajduje się w katalogu `/frontend`.
+
+Domyślna struktura katalogów:
+- `src/routes` – strony, layouty i endpointy SvelteKit; dziel funkcjonalności na segmenty (`(feature)`) z własnymi `+layout.ts` oraz kontrolą dostępu.
+- `src/lib` – zasoby współdzielone pomiędzy widokami:
+  - `components` – komponenty wielokrotnego użytku (PascalCase, pojedyncza odpowiedzialność).
+  - `features/<nazwa>` – moduły funkcjonalne grupujące widoki, komponenty i logikę UI specyficzną dla danej funkcji.
+  - `stores` – zarządzanie stanem (`writable`/`readable` store'y) oraz ich typy.
+  - `utils` – funkcje pomocnicze niezwiązane z renderowaniem.
+  - `api` – klient HTTP, definicje endpointów oraz funkcje komunikacji z backendem.
+  - `types` – definicje typów i kontraktów używanych w wielu miejscach UI.
+  - `server` – helpery wykonywane wyłącznie po stronie serwera (np. walidacja sesji, dostęp do sekretów).
+- `static` – zasoby statyczne (ikony, manifesty, czcionki).
+- `e2e` – testy Playwright; katalogi odzwierciedlają scenariusze użytkownika.
+
+Stosuj alias `$lib` do importów, unikaj relatywnych ścieżek przekraczających dwa poziomy katalogów i trzymaj logikę ładowania danych w plikach `+page.ts`/`+layout.ts`.
+
+### Backend
+
+Projekt backendowy znajduje się w katalogu `/backend`.
+
+Struktura katalogów (Maven):
+- `src/main/java/pl/milczarek/taskmanager` – kod aplikacji.
+  - `TaskManagerApplication.java` – klasa startowa aplikacji.
+  - `shared` – komponenty wielokrotnego użytku:
+    - `config` – konfiguracja globalna, profile, rejestracja beanów technicznych.
+    - `exception` – wspólne wyjątki, kontrakty błędów, globalne handlery.
+    - `security` – wspólne elementy bezpieczeństwa/autoryzacji.
+    - `infrastructure` – adaptery oraz integracje zewnętrzne używane w wielu modułach.
+  - `modules` – moduły funkcjonalne aplikacji; każdy moduł w osobnym katalogu (`tasks`, `users`, `auth`, ...):
+    - `<module>/api` – kontrolery HTTP (`controller`) i DTO do komunikacji z frontendem; trzymaj mapery prezentacji w tym pakiecie.
+    - `<module>/application` – przypadki użycia (`usecase`) orkiestrujące domenę i persystencję; definiuj interfejsy portów.
+    - `<module>/domain` – model domenowy, serwisy domenowe, fabryki, polityki; brak zależności od Springa.
+    - `<module>/persistence` – encje/rekordy persystencji, mapowania (JPA/JDBC) i implementacje repozytoriów.
+    - `<module>/config` – konfiguracja specyficzna modułu (np. rejestracja beanów, schedulerów, listenerów).
+- `src/main/resources` – konfiguracja (`application.yaml`), migracje (`db/migration`), szablony, zasoby statyczne.
+- `src/test/java` oraz `src/test/resources` – testy jednostkowe/integracyjne; odzwierciedlaj strukturę `modules` i `shared`.
+
+Zapewnij, aby moduły komunikowały się przez interfejsy z warstwy `application` lub `domain`; warstwa `api` ani `persistence` nie powinna być zależnością innych modułów.
+
+### Wytyczne dotyczące kodu
+
+**Ogólne**
+- Traktuj priorytetowo obsługę błędów i przypadków brzegowych; zgłaszaj problemy zanim rozpoczniesz główny przepływ.
+- Stosuj wczesne wyjścia (guard clauses), aby ograniczyć zagnieżdżenia i utrzymać happy path na końcu funkcji.
+- Zapewnij spójne, kontekstowe logowanie błędów oraz komunikaty przyjazne dla użytkownika.
+- Utrzymuj małe, jednoznaczne funkcje/komponenty; każda powinna mieć pojedynczą odpowiedzialność.
+- Definiuj i współdziel typy danych oraz walidacje, aby backend i frontend korzystały z tych samych kontraktów.
+- Pisz i utrzymuj testy automatyczne (unit, integration, e2e) dla każdej krytycznej ścieżki.

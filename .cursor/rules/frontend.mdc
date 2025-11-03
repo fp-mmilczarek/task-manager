@@ -1,0 +1,41 @@
+---
+matches:
+  - frontend/**
+---
+
+# Zasady dla plików frontendowych
+
+## Wytyczne dotyczące kodu (SvelteKit)
+
+- Logikę ładowania danych implementuj w plikach `+page.ts`/`+layout.ts`, preferując warianty `.server.ts` dla operacji wymagających sekretów; zwracaj wyraźnie typowane dane i unikaj zapytań HTTP bezpośrednio w komponentach.
+- Przechowuj stan aplikacji w `src/lib/stores`, izolując logikę aktualizacji od komponentów prezentacyjnych.
+- Grupuj logikę UI według funkcjonalności w `src/lib/features/<nazwa>` i reużywaj komponenty przez `src/lib/components`.
+- Stosuj `form actions` i API SvelteKit do obsługi mutacji; zapewnij walidację danych wejściowych po stronie klienta i serwera.
+- Używaj funkcji `enhance` do progresywnego wzbogacania formularzy bez duplikowania logiki walidacji.
+- Korzystaj z `page` store (`$page`) do pobierania parametrów trasy, danych sesji i metadanych bez dodatkowych zapytań.
+- Umieszczaj logikę w modułach tylko serwerowych (`+page.server.ts`, `$lib/server`) dla operacji wrażliwych i pracy z sekretami.
+- Definiuj dedykowane pliki `+error.svelte` dla segmentów tras, aby obsłużyć błędy kontekstowo.
+- Wykorzystuj `hooks.server.ts` i `hooks.client.ts` do globalnej logiki (autoryzacja, lokalizacja, telemetry).
+- Organizuj trasy z użyciem grup (folderów w nawiasach), aby wydzielać funkcje bez wpływu na strukturę URL.
+- Pilnuj dostępności (ARIA), responsywności i zgodności ze stylem Tailwind; korzystaj z `src/lib/utils` do wspólnych helperów.
+
+## Dobre praktyki komponentów (Svelte)
+
+- Stosuj runy Svelte 5 (`$state`, `$effect`, `$props`) zamiast starego prefiksu `$` do zarządzania stanem, efektami i właściwościami.
+- Odczytuj wartości store'ów przez prefiks `$store` i unikaj ręcznych subskrypcji, aby zachować automatyczne odsubskrybowanie.
+- Wykorzystuj właściwości slotów (slot props) do przekazywania danych i akcji z komponentów nadrzędnych.
+- Używaj modyfikatora `:global(...)` oszczędnie, utrzymując większość stylów w zasięgu komponentu.
+- Dodawaj przejścia i animacje (`transition`, `animate`, `motion`) w celu płynnych zmian UI, dbając o preferencje redukcji ruchu.
+- Zarządzaj inicjalizacją i sprzątaniem efektów w `onMount` oraz `onDestroy`, a logikę pochodną umieszczaj w runie `$effect`.
+
+## Wytyczne stylowania (Tailwind CSS)
+
+- Organizuj własne style za pomocą `@layer` (base, components, utilities), aby unikać konfliktów i zachować kolejność.
+- Stosuj `@apply` w klasach komponentów, kiedy powtarzasz ten sam zestaw narzędzi Tailwind.
+- Konfiguruj `tailwind.config.*`, aby centralizować kolory, typografię, pluginy i warianty specyficzne dla projektu.
+- Ekstrahuj powtarzalne wzorce UI do komponentów Svelte zamiast kopiować długie listy klas.
+- Korzystaj z funkcji `theme()` w CSS, aby odwoływać się do wartości motywu i uniknąć twardych kodowań.
+- Wdrażaj tryb ciemny przy użyciu wariantu `dark:` oraz trzymaj logikę przełącznika w store lub modules/server.
+- Używaj wariantów responsywnych (`sm:`, `md:`, `lg:` itp.) z myślą o mobilnych doświadczeniach jako pierwszych.
+- Wzbogacaj interfejsy o warianty stanów (`hover:`, `focus:`, `active:`, `aria-*`), utrzymując spójność z zasadami dostępności.
+- Sięgaj po arbitralne wartości (`w-[123px]`) tylko wtedy, gdy motyw nie dostarcza semantycznej alternatywy.

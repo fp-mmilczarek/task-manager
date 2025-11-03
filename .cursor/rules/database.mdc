@@ -1,0 +1,13 @@
+---
+matches:
+  - backend/src/main/resources/db/**
+  - backend/src/main/resources/application*.yaml
+---
+
+# Zasady dla warstwy bazy danych
+
+## Wytyczne dotyczące SQL (PostgreSQL)
+
+- Stosuj pule połączeń (np. HikariCP), aby efektywnie zarządzać połączeniami i ograniczać koszty ich tworzenia.
+- Dla pół-strukturalnych danych wybieraj kolumny `JSONB` zamiast mnożenia tabel pomocniczych – ułatwia to przechowywanie elastycznych schematów.
+- W przypadku złożonych, często odczytywanych zestawień danych korzystaj z materializowanych widoków; pamiętaj o planie ich odświeżania (manualnie lub cyklicznie).

@@ -2,23 +2,20 @@ package pl.milczarek.taskmanger;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.test.context.ActiveProfiles;
+import pl.milczarek.taskmanger.shared.testcontainers.BaseIntegrationTest;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * Integration test verifying the correctness of Liquibase functionality.
  * <p>
- * Uses 'test' profile with Testcontainers and automatic migrations.
+ * Uses BaseIntegrationTest with Testcontainers and automatic migrations.
  * The test verifies that all migrations have been executed correctly
  * and the database schema matches expectations.
  * </p>
  */
-@SpringBootTest
-@ActiveProfiles("test")
-class LiquibaseIntegrationTest {
+class LiquibaseIntegrationTest extends BaseIntegrationTest {
 
     @Autowired
     private JdbcTemplate jdbcTemplate;

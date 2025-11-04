@@ -2,15 +2,20 @@ spring:
   # Liquibase Configuration for Tests
   liquibase:
     enabled: true
-    drop-first: true  # Clean database before each test run
-  
-  # Test Database Configuration
-  datasource:
-    url: jdbc:tc:postgresql:16:///testdb
-    driver-class-name: org.testcontainers.jdbc.ContainerDatabaseDriver
+    change-log: classpath:db/changelog/db.changelog-master.yaml
+    default-schema: public
+    liquibase-schema: public
+    drop-first: false  # Don't drop - schema is created once, tests use transactions
+    command-timeout: 60s
   
   # Disable Docker Compose in tests
   docker:
     compose:
       enabled: false
+
+# Logging configuration for tests
+logging:
+  level:
+    org.testcontainers: DEBUG
+    com.github.dockerjava: DEBUG
 

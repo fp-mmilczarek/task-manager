@@ -25,15 +25,33 @@ matches:
 
 ## Wytyczne dotyczące kodu (Spring Data JDBC)
 
+### Agregaty i granice agregatów
+
 - Projektuj model w oparciu o agregaty i korzenie agregatów (Aggregate Root), a nie o pojedyncze tabele; każda operacja zapisu powinna dotyczyć całego agregatu.
+- **Granice agregatu**: Wszystko, co można osiągnąć z aggregate root poprzez non-transient referencje, jest częścią agregatu i będzie zapisywane/usuwane razem z nim.
+- **Encja może być częścią tylko jednego agregatu**: Jeśli wiele agregatów referencjonuje tę samą encję, ta encja NIE MOŻE być częścią tych agregatów – musi być osobnym agregatem.
 - Buduj niemutowalne encje: oznacz pola jako `final`, dostarczaj pełne konstruktory i stosuj metody `with*`, które zwracają nowe instancje.
+
+### Relacje między agregatami
+
+- **Spring Data JDBC NIE wspiera relacji Many-to-One ani Many-to-Many**: Te relacje MUSZĄ być modelowane przez referencje do ID, a nie przez bezpośrednie referencje do obiektów.
+- **Relacje One-to-Many wewnątrz agregatu**: Użyj `@MappedCollection` (np. `Set<ChildEntity>`), gdzie `ChildEntity` jest częścią agregatu i będzie automatycznie zapisywane/usuwane wraz z aggregate root.
+- **Relacje Many-to-One między agregatami**: Przechowuj tylko ID referencjonowanego agregatu (np. `Long categoryId` zamiast `Category category`). Utwórz pomocniczą klasę ref jeśli potrzebujesz dodatkowych danych (np. `CategoryRef`).
+- **Relacje Many-to-Many**: Modeluj jako zbiór klas ref z ID (np. `Set<AuthorRef>` gdzie `AuthorRef` zawiera `Long authorId`). Klasa ref może zawierać dodatkowe dane denormalizowane dla wydajności.
+- **Unikaj relacji dwukierunkowych**: Referencje wewnątrz agregatu idą od aggregate root do elementów składowych. Referencje między agregatami są jednokierunkowe przez ID. Jeśli potrzebujesz nawigacji w drugą stronę, użyj metody zapytania w repozytorium.
+
+### Repozytoria i zapytania
+
 - Repozytoria trzymaj maksymalnie prosto, opierając je o `CrudRepository`/`PagingAndSortingRepository`; logika biznesowa należy do warstw serwisowych.
+- **Jedno repozytorium na agregat, nie na tabelę**: Repozytorium persystuje i ładuje cały agregat razem.
 - Dla złożonych zapytań preferuj `@Query` z jawnym SQL zamiast rozbudowanych metod pochodnych.
-- Przy odczycie agregatów obejmujących wiele tabel stosuj własne zapytania `@Query` z jawnie zdefiniowanymi `JOIN` oraz `ResultSetExtractor`, aby uniknąć generowania wielu dodatkowych zapytań (problem N+1) i pobrać całość jednym round-tripem.
-- Relacje jeden-do-wielu mapuj przy pomocy `@MappedCollection` (np. `Set`/`List`), pamiętając o eager fetch – dla dużych kolekcji rozważ podział agregatu lub dedykowane zapytania.
-- Sięgaj po `JdbcTemplate` w przypadku raportów, zapytań łączących wiele agregatów lub operacji wsadowych, których nie ułatwia model agregatów.
+- Przy ładowaniu danych z wielu tabel stosuj własne zapytania `@Query` z jawnie zdefiniowanymi `JOIN`, aby uniknąć problemu N+1.
+- Sięgaj po `JdbcTemplate` w przypadku raportów, zapytań łączących wiele agregatów lub operacji wsadowych.
+
+### Pozostałe zasady
+
 - Oznaczaj operacje biznesowe `@Transactional` w warstwie serwisów; repozytoria powinny pozostawać bez logiki transakcyjnej.
-- Testuj warstwę dostępu do danych z użyciem `@DataJdbcTest`, korzystając z osadzonych baz (H2) i kontekstu Springa.
+- Testuj warstwę dostępu do danych z użyciem `@DataJdbcTest`, korzystając z Testcontainers z rzeczywistą bazą danych (PostgreSQL).
 - Na granicach systemu (np. API) zwracaj dedykowane DTO zamiast encji domenowych, aby nie wyciekały szczegóły implementacji.
 - Jeśli baza danych nie korzysta ze standardowego snake_case, zarejestruj własny `NamingStrategy`, by uniknąć adnotacji `@Column` na każdym polu.
 

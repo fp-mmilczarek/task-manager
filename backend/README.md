@@ -219,12 +219,12 @@ mvn clean compile
 mvn clean package
 ```
 
-JAR file will be created at `target/taskamanger-0.0.1-SNAPSHOT.jar`
+JAR file will be created at `target/taskmanger-0.0.1-SNAPSHOT.jar`
 
 ### Run JAR
 
 ```bash
-java -jar target/taskamanger-0.0.1-SNAPSHOT.jar
+java -jar target/taskmanger-0.0.1-SNAPSHOT.jar
 ```
 
 ## Project Structure

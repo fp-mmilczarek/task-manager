@@ -1,0 +1,16 @@
+spring:
+  # Liquibase Configuration for Tests
+  liquibase:
+    enabled: true
+    drop-first: true  # Clean database before each test run
+  
+  # Test Database Configuration
+  datasource:
+    url: jdbc:tc:postgresql:16:///testdb
+    driver-class-name: org.testcontainers.jdbc.ContainerDatabaseDriver
+  
+  # Disable Docker Compose in tests
+  docker:
+    compose:
+      enabled: false
+

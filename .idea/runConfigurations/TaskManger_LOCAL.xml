@@ -1,0 +1,11 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="TaskManger LOCAL" type="SpringBootApplicationConfigurationType" factoryName="Spring Boot">
+    <option name="ACTIVE_PROFILES" value="local" />
+    <module name="taskamanger" />
+    <option name="SPRING_BOOT_MAIN_CLASS" value="pl.milczarek.taskmanger.TaskmangerApplication" />
+    <option name="WORKING_DIRECTORY" value="file://./backend" />
+    <method v="2">
+      <option name="Make" enabled="true" />
+    </method>
+  </configuration>
+</component>

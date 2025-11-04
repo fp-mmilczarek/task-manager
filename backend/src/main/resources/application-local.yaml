@@ -1,0 +1,11 @@
+spring:
+  docker:
+    compose:
+      enabled: true
+      file: docker-compose.yml
+
+  # Liquibase Configuration for Local Development
+  liquibase:
+    enabled: true
+    drop-first: false
+

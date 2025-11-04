@@ -1,0 +1,154 @@
+databaseChangeLog:
+  - changeSet:
+      id: 20251103120000_enable_extensions
+      author: system
+      comment: Enable required PostgreSQL extensions (citext, btree_gist)
+      runOnChange: false
+      sqlFile:
+        path: db/migrations/init/20251103120000_enable_extensions.sql
+        relativeToChangelogFile: false
+        splitStatements: true
+        stripComments: false
+      rollback:
+        sql: |
+          DROP EXTENSION IF EXISTS btree_gist;
+          DROP EXTENSION IF EXISTS citext;
+  
+  - changeSet:
+      id: 20251103120001_create_helper_functions
+      author: system
+      comment: Create reusable functions for validation and automation
+      runOnChange: true
+      sqlFile:
+        path: db/migrations/init/20251103120001_create_helper_functions.sql
+        relativeToChangelogFile: false
+        splitStatements: false
+        stripComments: false
+      rollback:
+        sql: |
+          DROP FUNCTION IF EXISTS set_updated_at();
+          DROP FUNCTION IF EXISTS is_valid_timezone(text);
+  
+  - changeSet:
+      id: 20251103120002_create_users_table
+      author: system
+      comment: Create users table with authentication fields
+      runOnChange: false
+      sqlFile:
+        path: db/migrations/init/20251103120002_create_users_table.sql
+        relativeToChangelogFile: false
+        splitStatements: true
+        stripComments: false
+      rollback:
+        sql: DROP TABLE IF EXISTS users CASCADE;
+  
+  - changeSet:
+      id: 20251103120003_create_dictionary_tables
+      author: system
+      comment: Create dictionary tables for lookups
+      runOnChange: false
+      sqlFile:
+        path: db/migrations/init/20251103120003_create_dictionary_tables.sql
+        relativeToChangelogFile: false
+        splitStatements: true
+        stripComments: false
+      rollback:
+        sql: |
+          DROP TABLE IF EXISTS task_colors CASCADE;
+          DROP TABLE IF EXISTS weekdays CASCADE;
+          DROP TABLE IF EXISTS schedule_statuses CASCADE;
+          DROP TABLE IF EXISTS task_statuses CASCADE;
+  
+  - changeSet:
+      id: 20251103120004_create_tasks_table
+      author: system
+      comment: Create tasks table with full task management fields
+      runOnChange: false
+      sqlFile:
+        path: db/migrations/init/20251103120004_create_tasks_table.sql
+        relativeToChangelogFile: false
+        splitStatements: false
+        stripComments: false
+      rollback:
+        sql: DROP TABLE IF EXISTS tasks CASCADE;
+  
+  - changeSet:
+      id: 20251103120005_create_work_schedules_tables
+      author: system
+      comment: Create work schedules and schedule slots tables
+      runOnChange: false
+      sqlFile:
+        path: db/migrations/init/20251103120005_create_work_schedules_tables.sql
+        relativeToChangelogFile: false
+        splitStatements: true
+        stripComments: false
+      rollback:
+        sql: |
+          DROP TABLE IF EXISTS schedule_slots CASCADE;
+          DROP TABLE IF EXISTS work_schedules CASCADE;
+  
+  - changeSet:
+      id: 20251103120006_create_time_entries_table
+      author: system
+      comment: Create time entries table for time tracking
+      runOnChange: false
+      sqlFile:
+        path: db/migrations/init/20251103120006_create_time_entries_table.sql
+        relativeToChangelogFile: false
+        splitStatements: false
+        stripComments: false
+      rollback:
+        sql: DROP TABLE IF EXISTS time_entries CASCADE;
+  
+  - changeSet:
+      id: 20251103120007_create_refresh_tokens_table
+      author: system
+      comment: Create refresh tokens table for authentication
+      runOnChange: false
+      sqlFile:
+        path: db/migrations/init/20251103120007_create_refresh_tokens_table.sql
+        relativeToChangelogFile: false
+        splitStatements: true
+        stripComments: false
+      rollback:
+        sql: DROP TABLE IF EXISTS refresh_tokens CASCADE;
+  
+  - changeSet:
+      id: 20251103120008_create_indexes
+      author: system
+      comment: Create performance indexes for all tables
+      runOnChange: false
+      sqlFile:
+        path: db/migrations/init/20251103120008_create_indexes.sql
+        relativeToChangelogFile: false
+        splitStatements: true
+        stripComments: false
+  
+  - changeSet:
+      id: 20251103120009_setup_rls_policies
+      author: system
+      comment: Setup row-level security policies
+      runOnChange: true
+      sqlFile:
+        path: db/migrations/init/20251103120009_setup_rls_policies.sql
+        relativeToChangelogFile: false
+        splitStatements: false
+        stripComments: false
+  
+  - changeSet:
+      id: 20251103120010_insert_initial_data
+      author: system
+      comment: Insert initial reference data into dictionary tables
+      runOnChange: false
+      sqlFile:
+        path: db/migrations/init/20251103120010_insert_initial_data.sql
+        relativeToChangelogFile: false
+        splitStatements: true
+        stripComments: false
+      rollback:
+        sql: |
+          DELETE FROM task_colors;
+          DELETE FROM weekdays;
+          DELETE FROM schedule_statuses;
+          DELETE FROM task_statuses;
+

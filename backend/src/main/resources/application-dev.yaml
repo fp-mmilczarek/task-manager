@@ -1,0 +1,26 @@
+spring:
+  # Development Profile Configuration
+  
+  # Datasource Configuration
+  datasource:
+    url: jdbc:postgresql://localhost:5432/taskmanager
+    username: taskmanager
+    password: taskmanager
+  
+  # Liquibase Configuration for Development
+  liquibase:
+    enabled: true
+    drop-first: false
+    contexts: dev
+  
+  # Docker Compose Support
+  docker:
+    compose:
+      enabled: false
+  
+  # Logging Configuration
+logging:
+  level:
+    liquibase: DEBUG
+    pl.milczarek.taskmanger: DEBUG
+

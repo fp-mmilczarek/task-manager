@@ -1,0 +1,220 @@
+# EXAMPLE MIGRATION FILE
+# This file serves as a template for new migrations
+# IT WILL NOT BE EXECUTED - it is only an example
+# Copy and adapt to your needs
+
+databaseChangeLog:
+  # Example 1: Adding a new column
+  - changeSet:
+      id: YYYYMMDDHHMMSS_add_new_column
+      author: your_name
+      comment: Add new column to existing table
+      runOnChange: false
+      changes:
+        - addColumn:
+            tableName: users
+            columns:
+              - column:
+                  name: phone_number
+                  type: VARCHAR(20)
+                  constraints:
+                    nullable: true
+      rollback:
+        - dropColumn:
+            tableName: users
+            columnName: phone_number
+  
+  # Example 2: Creating a new table
+  - changeSet:
+      id: YYYYMMDDHHMMSS_create_new_table
+      author: your_name
+      comment: Create new lookup table
+      runOnChange: false
+      changes:
+        - createTable:
+            tableName: departments
+            columns:
+              - column:
+                  name: id
+                  type: BIGSERIAL
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: departments_pkey
+              - column:
+                  name: name
+                  type: VARCHAR(100)
+                  constraints:
+                    nullable: false
+                    unique: true
+              - column:
+                  name: created_at
+                  type: TIMESTAMP WITH TIME ZONE
+                  defaultValueComputed: now()
+      rollback:
+        - dropTable:
+            tableName: departments
+  
+  # Example 3: Using SQL file
+  - changeSet:
+      id: YYYYMMDDHHMMSS_complex_migration
+      author: your_name
+      comment: Complex migration from SQL file
+      runOnChange: false
+      sqlFile:
+        path: db/migrations/theme/YYYYMMDDHHMMSS_complex_migration.sql
+        relativeToChangelogFile: false
+        splitStatements: true
+        stripComments: false
+      rollback:
+        sql: |
+          -- rollback SQL here
+          DROP TABLE IF EXISTS new_table;
+  
+  # Example 4: Updating data
+  - changeSet:
+      id: YYYYMMDDHHMMSS_update_data
+      author: your_name
+      comment: Update existing data
+      runOnChange: false
+      changes:
+        - update:
+            tableName: users
+            columns:
+              - column:
+                  name: status
+                  value: ACTIVE
+            where: status IS NULL
+      rollback:
+        - update:
+            tableName: users
+            columns:
+              - column:
+                  name: status
+                  value: null
+            where: status = 'ACTIVE'
+  
+  # Example 5: Adding an index
+  - changeSet:
+      id: YYYYMMDDHHMMSS_add_index
+      author: your_name
+      comment: Add performance index
+      runOnChange: false
+      changes:
+        - createIndex:
+            indexName: idx_users_email_lower
+            tableName: users
+            columns:
+              - column:
+                  name: email
+                  computed: LOWER(email)
+      rollback:
+        - dropIndex:
+            indexName: idx_users_email_lower
+  
+  # Example 6: Creating a function (runOnChange=true for idempotency)
+  - changeSet:
+      id: YYYYMMDDHHMMSS_create_function
+      author: your_name
+      comment: Create utility function
+      runOnChange: true
+      changes:
+        - sql:
+            sql: |
+              CREATE OR REPLACE FUNCTION calculate_age(birth_date DATE)
+              RETURNS INTEGER AS $$
+              BEGIN
+                RETURN EXTRACT(YEAR FROM AGE(birth_date));
+              END;
+              $$ LANGUAGE plpgsql IMMUTABLE;
+      rollback:
+        sql: DROP FUNCTION IF EXISTS calculate_age(DATE);
+  
+  # Example 7: Adding foreign key
+  - changeSet:
+      id: YYYYMMDDHHMMSS_add_foreign_key
+      author: your_name
+      comment: Add foreign key constraint
+      runOnChange: false
+      changes:
+        - addForeignKeyConstraint:
+            baseTableName: orders
+            baseColumnNames: user_id
+            constraintName: fk_orders_user_id
+            referencedTableName: users
+            referencedColumnNames: id
+            onDelete: CASCADE
+            onUpdate: CASCADE
+      rollback:
+        - dropForeignKeyConstraint:
+            baseTableName: orders
+            constraintName: fk_orders_user_id
+  
+  # Example 8: Changing column type
+  - changeSet:
+      id: YYYYMMDDHHMMSS_modify_column_type
+      author: your_name
+      comment: Change column data type
+      runOnChange: false
+      changes:
+        - modifyDataType:
+            tableName: users
+            columnName: age
+            newDataType: SMALLINT
+      rollback:
+        - modifyDataType:
+            tableName: users
+            columnName: age
+            newDataType: INTEGER
+  
+  # Example 9: Change with context (executed only in specific environment)
+  - changeSet:
+      id: YYYYMMDDHHMMSS_dev_only_data
+      author: your_name
+      comment: Insert test data for development only
+      context: dev
+      runOnChange: false
+      changes:
+        - insert:
+            tableName: users
+            columns:
+              - column:
+                  name: email
+                  value: test@example.com
+              - column:
+                  name: display_name
+                  value: Test User
+      rollback:
+        - delete:
+            tableName: users
+            where: email = 'test@example.com'
+  
+  # Example 10: Preconditions
+  - changeSet:
+      id: YYYYMMDDHHMMSS_conditional_change
+      author: your_name
+      comment: Execute only if condition is met
+      runOnChange: false
+      preConditions:
+        - onFail: MARK_RAN
+        - tableExists:
+            tableName: users
+        - columnExists:
+            tableName: users
+            columnName: email
+      changes:
+        - addNotNullConstraint:
+            tableName: users
+            columnName: email
+      rollback:
+        - dropNotNullConstraint:
+            tableName: users
+            columnName: email
+
+# NOTES:
+# 1. Change YYYYMMDDHHMMSS to current timestamp (e.g. 20251104120000)
+# 2. Change 'your_name' to your name/login
+# 3. Adapt changeset to your needs
+# 4. Always define rollback for the ability to revert changes
+# 5. For functions/procedures/views use runOnChange: true
+# 6. Test migrations on a clean database before committing
+# 7. Never modify already executed changesets - always add new ones

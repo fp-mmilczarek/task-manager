@@ -8,11 +8,7 @@
 -- ============================================================================
 
 -- unique index on email for fast lookup during authentication
--- note: already created implicitly by unique constraint, but explicitly documented here
--- create unique index users_email_uidx on users(email);
-
-comment on index users_email_unique is 
-  'ensures email uniqueness and provides fast lookup during authentication';
+-- note: already created implicitly by unique constraint in create_users_table migration
 
 -- ============================================================================
 -- tasks table indexes
@@ -68,11 +64,16 @@ comment on constraint work_schedules_active_daterange_excl on work_schedules is
 -- exclusion constraint to prevent overlapping time slots on the same day within a schedule
 -- ensures no time conflicts within a single schedule's weekday
 -- uses gist index to check for range overlaps
+-- converts time to minutes since midnight for comparison
 alter table schedule_slots add constraint schedule_slots_schedule_day_excl
   exclude using gist (
     schedule_id with =,
     weekday_id with =,
-    tstzrange(starts_at::time, ends_at::time, '[)') with &&
+    int4range(
+      extract(hour from starts_at)::int * 60 + extract(minute from starts_at)::int,
+      extract(hour from ends_at)::int * 60 + extract(minute from ends_at)::int,
+      '[)'
+    ) with &&
   );
 
 comment on constraint schedule_slots_schedule_day_excl on schedule_slots is 

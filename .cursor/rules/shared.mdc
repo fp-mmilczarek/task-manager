@@ -77,3 +77,4 @@ Zapewnij, aby moduły komunikowały się przez interfejsy z warstwy `application
 - Utrzymuj małe, jednoznaczne funkcje/komponenty; każda powinna mieć pojedynczą odpowiedzialność.
 - Definiuj i współdziel typy danych oraz walidacje, aby backend i frontend korzystały z tych samych kontraktów.
 - Pisz i utrzymuj testy automatyczne (unit, integration, e2e) dla każdej krytycznej ścieżki.
+- Wszystko co znajduje się w plikach z kodem, czyli sam kod, komentarze, logi, treść wyjątków itd. muszą być w języku angielskim.

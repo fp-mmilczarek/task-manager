@@ -4,6 +4,30 @@
 -- notes: granular policies per operation (select/insert/update/delete) and role (anon/authenticated)
 
 -- ============================================================================
+-- create required database roles for RLS
+-- ============================================================================
+-- create roles if they don't exist (used by Supabase-style RLS)
+-- these roles are used to control access at the database level
+
+do $$
+begin
+  if not exists (select 1 from pg_roles where rolname = 'anon') then
+    create role anon nologin;
+  end if;
+  
+  if not exists (select 1 from pg_roles where rolname = 'authenticated') then
+    create role authenticated nologin;
+  end if;
+end
+$$;
+
+comment on role anon is 
+  'role for anonymous/unauthenticated access';
+
+comment on role authenticated is 
+  'role for authenticated user access';
+
+-- ============================================================================
 -- users table policies
 -- ============================================================================
 -- users can only access their own user record
